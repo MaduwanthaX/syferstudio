@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syfer Studio Payment Split Calculator</title>
+  <!-- Font Awesome CDN for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(120deg, #22223b, #4a4e69 65%, #9a8c98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      color: #eee;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(18px);
+      border-radius: 2rem;
+      box-shadow: 0 10px 40px 0 rgba(52, 58, 64, 0.12);
+      padding: 48px 40px 28px 40px;
+      max-width: 480px;
+      width: 100%;
+      animation: fadeIn 0.9s cubic-bezier(.52,.06,.34,1);
+    }
+    @keyframes fadeIn { from { opacity: .15; transform: translateY(40px);} to { opacity: 1; transform: none;}}
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .brand .fa-coins {
+      font-size: 2.5rem;
+      color: #c9ada7;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 2rem;
+      letter-spacing: .03em;
+      font-weight: 700;
+      margin: 0 0 5px 0;
+      text-align: center;
+      color: #fff;
+    }
+    p.desc {
+      font-size: 1rem;
+      color: #dadada;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .input-group, .checkbox-group {
+      background: rgba(255,255,255,0.08);
+      padding: 18px;
+      border-radius: 1.2rem;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.07);
+    }
+    label {
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: #dedede;
+      font-size: 1em;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: .8rem;
+      background: rgba(255, 255, 255, .18);
+      color: #fff;
+      font-size: 1.05em;
+      transition: background .3s;
+      outline: none;
+      margin-top: 7px;
+    }
+    input[type="number"]:focus {
+      background: rgba(255,255,255,0.28);
+      box-shadow: 0 0 0 2px #c9ada7;
+    }
+    .checkbox-group label {
+      margin-bottom: 8px;
+      font-size: 1em;
+    }
+    .checkboxes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checkboxes div {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1em;
+      color: #f8f8f8;
+    }
+    .checkbox-group input[type="checkbox"] {
+      appearance: none;
+      background-color: #fff0;
+      border: 2px solid #c9ada7;
+      border-radius: 7px;
+      width: 24px;
+      height: 24px;
+      position: relative;
+      transition: border-color .2s;
+      cursor: pointer;
+    }
+    .checkbox-group input[type="checkbox"]:checked {
+      border-color: #4a4e69;
+    }
+    .checkbox-group input[type="checkbox"]:checked::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      position: absolute;
+      left: 4px;
+      top: 2px;
+      color: #4a4e69;
+      font-size: 1.2rem;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(120deg, #c9ada7, #4a4e69);
+      border: none;
+      border-radius: 1.1rem;
+      font-size: 1.11em;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 13px;
+      letter-spacing: .04em;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(169, 144, 126, .26);
+      transition: transform .2s, box-shadow .3s;
+    }
+    button:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 7px 30px rgba(56,56,56,0.22);
+      background: linear-gradient(120deg, #4a4e69, #c9ada7);
+    }
+    .results {
+      margin-top: 30px;
+      padding: 18px;
+      border-radius: 1.2rem;
+      background: rgba(255,255,255,0.11);
+      box-shadow: 0 2px 13px rgba(104,101,137,0.09);
+      animation: fadeIn .5s cubic-bezier(.52,.06,.34,1);
+      min-height: 70px;
+    }
+    .results h3 {
+      margin-top: 0;
+      color: #9a8c98;
+      font-weight: 700;
+      font-size: 1.1em;
+    }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #b9b3b0;
+      font-size: 1.03em;
+      padding: 9px 0;
+      margin-bottom: 3px;
+      color: #fff;
+    }
+    .result-item strong {
+      color: #dedede;
+      font-weight: 500;
+    }
+    .result-item span {
+      color: #c9ada7;
+      font-weight: 600;
+    }
+    .total {
+      border-top: 2px solid #c9ada7;
+      padding-top: 13px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #c9ada7;
+      margin-top: 9px;
+      font-size: 1.09em;
+    }
+    @media (max-width: 600px) {
+      .container { padding: 20px !important; }
+      h2 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand">
+      <i class="fa-solid fa-coins"></i>
+      <h2>Syfer Payment Split</h2>
+    </div>
+    <p class="desc"><i class="fa-solid fa-hand-holding-dollar"></i> Enter the project value and select members who worked.</p>
+    <div class="input-group">
+      <label for="projectValue"><i class="fa-solid fa-money-bill-wave"></i> Total Project Value (LKR):</label>
+      <input type="number" id="projectValue" value="70000" min="0">
+    </div>
+    <div class="checkbox-group">
+      <label><i class="fa-solid fa-people-group"></i> Who worked on the project?</label>
+      <div class="checkboxes">
+        <div><input type="checkbox" id="maduwantha" checked><span>Maduwantha (Logo/Brand)</span></div>
+        <div><input type="checkbox" id="asanda" checked><span>Asanda (UI/UX)</span></div>
+        <div><input type="checkbox" id="yehan" checked><span>Yehan (WordPress)</span></div>
+      </div>
+    </div>
+    <button onclick="calculateSplit()"><i class="fa-solid fa-calculator"></i> Calculate Payment</button>
+    <div class="results" id="results">
+      <p style="text-align:center; color:#f5f5f5;">Results will appear here after calculation.</p>
+    </div>
+  </div>
+  <script>
+    const partners = [
+      { id: 'maduwantha', name: 'Maduwantha' },
+      { id: 'asanda', name: 'Asanda' },
+      { id: 'yehan', name: 'Yehan' }
+    ];
+
+    function calculateSplit() {
+      const totalValue = parseFloat(document.getElementById('projectValue').value);
+      const resultsDiv = document.getElementById('results');
+
+      if (isNaN(totalValue) || totalValue <= 0) {
+        resultsDiv.innerHTML = '<p style="color: #ff7675; text-align:center;"><i class="fa-solid fa-triangle-exclamation"></i> Please enter a valid project value.</p>';
+        return;
+      }
+
+      const activeWorkers = partners.filter(p => document.getElementById(p.id).checked);
+      const numActive = activeWorkers.length;
+
+      let outputHTML = `<h3><i class="fa-solid fa-chart-pie"></i> Split for LKR ${totalValue.toLocaleString('en-US')}</h3>`;
+
+      if (numActive === 3) {
+        const share = totalValue / 3;
+        outputHTML += `<p><strong>Scenario:</strong> All Three Worked (33.33% each)</p>`;
+        partners.forEach(p => {
+          outputHTML += `<div class="result-item"><strong>${p.name}</strong><span>LKR ${share.toFixed(2).toLocaleString('en-US')}</span></div>`;
+        });
+      } else {
+        const baseSharePercentage = 0.10;
+        const baseShareAmount = totalValue * baseSharePercentage;
+        const activeSharePercentage = 0.70;
+        const activeShareTotalAmount = totalValue * activeSharePercentage;
+        const activeSharePerWorker = numActive > 0 ? activeShareTotalAmount / numActive : 0;
+
+        outputHTML += `<p><strong>Scenario:</strong> ${numActive} Worker(s) Active</p>`;
+        outputHTML += `<p style="font-size: 0.91em; color: #dadada;">(Base Share: 10% each | Active Share: ${(70/numActive).toFixed(2)}% each)</p>`;
+        partners.forEach(p => {
+          const isActive = activeWorkers.some(worker => worker.id === p.id);
+          let finalShare = baseShareAmount + (isActive ? activeSharePerWorker : 0);
+          outputHTML += `<div class="result-item"><strong>${p.name}</strong><span>LKR ${finalShare.toFixed(2).toLocaleString('en-US')}</span></div>`;
+        });
+      }
+
+      const finalTotal = partners.reduce((sum, p) => {
+        const isActive = activeWorkers.some(worker => worker.id === p.id);
+        if (numActive === 3) return sum + (totalValue / 3);
+        const base = totalValue * 0.10;
+        const active = isActive ? (totalValue * 0.70) / numActive : 0;
+        return sum + base + active;
+      }, 0);
+
+      outputHTML += `<div class="total"><strong>TOTAL DISTRIBUTED:</strong><span>LKR ${finalTotal.toFixed(2).toLocaleString('en-US')}</span></div>`;
+
+      resultsDiv.innerHTML = outputHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', calculateSplit);
+  </script>
+</body>
+</html>
